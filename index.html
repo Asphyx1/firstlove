@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Frutiger Aero Memory 2</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap');
+
+  :root{ --bg1:#9be2ff; --bg2:#cdfaff; --bg3:#a8f0cf; --text:#00384e }
+
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+    background-size: 400% 400%;
+    animation: bgMove 16s ease infinite;
+    overflow: hidden;
+  }
+
+  @keyframes bgMove { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+  .orb{ position:absolute; width:40px; height:40px; background: radial-gradient(circle, rgba(255,255,255,0.9), rgba(255,255,255,0)); border-radius:50%; filter:blur(2px); pointer-events:none }
+
+  .bubble{
+    padding: 18px 26px;
+    background: rgba(255,255,255,0.65);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+    backdrop-filter: blur(8px);
+    border-radius: 18px;
+    font-size: 1.05rem;
+    color: var(--text);
+    max-width: 86%;
+    text-align: center;
+    margin: 12px 0;
+    transform: scale(0.98) translateY(6px);
+    transition: opacity 450ms ease, transform 450ms ease;
+    opacity: 0;
+    cursor: pointer;
+    user-select: none;
+    display: none; /* hidden by default to avoid overlap */
+  }
+
+  .bubble.visible{ display: block; opacity: 1; transform: scale(1) translateY(0); }
+
+  /* special next box styling */
+  #next{ background: rgba(255,255,255,0.78); font-weight:600 }
+
+  @media (max-width:420px){ .bubble{ font-size:0.95rem; padding:14px 18px } }
+</style>
+</head>
+<body>
+
+<div id="orb1" class="orb" style="top:10%; left:20%; animation: none"></div>
+<div id="orb2" class="orb" style="top:70%; left:75%; animation: none"></div>
+<div id="orb3" class="orb" style="top:50%; left:10%; animation: none"></div>
+
+<!-- bubbles order: each content bubble followed by a small control bubble (the button) -->
+<div id="b1" class="bubble">mau tau gimana aku dapetin ide ini? bikin bikin web kaya gini?</div>
+<div id="b1c" class="bubble">mau lach hehe</div>
+
+<div id="b2" class="bubble">sebenernya aku gatau ya, kenapa aku bisa dapet ide ini. aku bahkan sendiri gapede kalo bisa nyelesain ini sampai akhir. saking susahnya ngodink...</div>
+<div id="b2c" class="bubble">lanjuttt</div>
+
+<div id="b3" class="bubble">sebenernya siee salah satu alesan pentingnya itu karena duit aku gacukup buat beli cincin awkawkaakk, jadinya aku berniat untuk memberi kamu effort yang bener bener aku tuangin di dalam web ini. web ini pun gabakal pernah hilang kok, kamu bisa buka kapan aja.</div>
+<div id="b3c" class="bubble">lanjutt lagi</div>
+
+<div id="b4" class="bubble">aku justru senank, anniv kita diundur. soalnya kalo tidak diundur, aku pasti belum nyiapin apa apa buat kamu wkakwkawaka.</div>
+<div id="b4c" class="bubble">lanjutt lagi dan lagi</div>
+
+<div id="b5" class="bubble">bikin ini ga gampang lhoo, ak udah stress berkali kali. ide ide kaga muncul, pas di run error dll sjighigbabaief. tapi pada akhirnya aku mengusahakan semua itu buat kamu, sampe berhasil kaya sekarang.</div>
+<div id="b5c" class="bubble">lanjut zeyenk</div>
+
+<div id="b6" class="bubble">anggep aja web kedua ini perkenalan abstrak behind the scenenya aku kwkwkwkk, aku benar benar nikmatin semua detiknya pas ngekoding semua ini. karena aku tau, semua ini itu buat kamu hehe</div>
+<div id="next" class="bubble">here we go</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', ()=>{
+  const sequence = ['b1','b1c','b2','b2c','b3','b3c','b4','b4c','b5','b5c','b6','next'];
+  let idx = 0;
+
+  const showBubble = (id)=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    // ensure others hidden
+    sequence.forEach(s=>{ if(s!==id){ const e=document.getElementById(s); if(e) e.classList.remove('visible'); }});
+    el.style.display = 'block';
+    // small delay to allow display to take effect before adding visible
+    requestAnimationFrame(()=> el.classList.add('visible'));
+  };
+
+  const hideBubble = (id)=>{
+    const el = document.getElementById(id); if(!el) return;
+    el.classList.remove('visible');
+    // wait transition then hide
+    setTimeout(()=>{ el.style.display='none'; }, 500);
+  };
+
+  // initial show after short delay
+  setTimeout(()=> showBubble('b1'), 600);
+
+  // attach click handlers for control bubbles
+  const attach = (controlId, nextContentId)=>{
+    const ctrl = document.getElementById(controlId);
+    if(!ctrl) return;
+    ctrl.addEventListener('click', ()=>{
+      // hide current pair: previous content and control
+      const prevContent = document.getElementById(controlId.replace(/c$/,'') );
+      hideBubble(prevContent.id);
+      hideBubble(controlId);
+      // show next content after small delay
+      setTimeout(()=> showBubble(nextContentId), 420);
+    });
+  };
+
+  // wiring each control to next content
+  attach('b1c','b2');
+  attach('b2c','b3');
+  attach('b3c','b4');
+  attach('b4c','b5');
+  attach('b5c','b6');
+
+  // final next button opens repo in new tab
+  const nxt = document.getElementById('next');
+  nxt.addEventListener('click', ()=>{
+    window.open('https://github.com/Asphyx1/secondlove','_blank');
+  });
+
+});
+</script>
+</body>
+</html>
